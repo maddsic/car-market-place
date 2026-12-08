@@ -185,7 +185,7 @@ export const loader: LoaderFunction = async ({ request }) => {
   const payload = token ? verifyJwtToken(token) : null;
 
   if (!token || !payload) {
-    throw redirect("/auth/login?message=Please log in to continue");
+    throw redirect(`/auth/login?message=Please log in to continue&redirectTo=${encodeURIComponent(url.pathname + url.search)}`);
   }
 
   // console.log("Submit Mode:", carId ? "UPDATE" : "CREATE", "ID:", carId);
@@ -216,7 +216,6 @@ export const loader: LoaderFunction = async ({ request }) => {
 };
 
 // Inside action function:
-
 export async function action({ request, params }: ActionFunctionArgs) {
   let formData = await request.formData();
 
@@ -226,14 +225,6 @@ export async function action({ request, params }: ActionFunctionArgs) {
   // Get carId and image files from formData
   const carId = formData.get("carId") as string;
   const formDataCarImages = formData.getAll("imageUrl") as File[];
-
-  const rawImages = formData.getAll("imageUrl");
-  console.log("=== LOCAL ACTION DEBUG ===");
-  console.log("Number of items in imageUrl:", rawImages.length);
-  console.log("First item type:", typeof rawImages[0]);
-  console.log("Is first item an instance of File?:", rawImages[0] instanceof File);
-  console.log("First item details:", rawImages[0]);
-  console.log("==========================");
 
   // Removing images from form data for validation
   const formDataWithOutImages = Object.fromEntries(

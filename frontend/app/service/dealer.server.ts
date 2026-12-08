@@ -56,7 +56,7 @@ export async function getDealerDashboardInventory(request: Request) {
   return await response.json();
 }
 // This function will be used to fetch activities for the dealer dashboard activities page
-export async function getDashboardActivities(request: Request) {
+export async function getDealerDashboardActivities(request: Request) {
   const token = getAuthToken(request);
   if (!token) {
     throw new Error("Unauthorized: No auth token found");

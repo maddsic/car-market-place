@@ -15,13 +15,9 @@ import {
 import SearchInventory from "../Search/search";
 import { Slider } from "~/data/slider";
 
-// Fallback imagery if Slider[i].url is empty
-const defaultCarImages = [
-  "https://images.unsplash.com/photo-1617814076367-b759c7d7e738?auto=format&fit=crop&w=1920&q=80",
-  "https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=1920&q=80",
-  "https://images.unsplash.com/photo-1542282088-72c9c27ed0cd?auto=format&fit=crop&w=1920&q=80",
-];
 
+// Fallback imagery if Slider[i].url is empty
+const defaultCarImages = ["/slider/bmw-5-series.jpg", "/slider/ford.jpg", "/slider/malibu.jpg"];
 // Optional per-slide fields. Add these to ~/data/slider so every slide shows
 // its own real specs instead of the same hardcoded ones.
 type SlideExtras = {

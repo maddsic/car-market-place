@@ -1,8 +1,8 @@
 import React from 'react'
 import { FaCar, FaCoins, FaUsers, FaUserTie } from 'react-icons/fa6';
 import DashboardChart from '../dashboard._index/dashboardCharts';
-import RecentActivities from '../dashboard._index/recentActivities';
 import StatsCard from '../dashboard._index/statsCard';
+import AdminRecentActivities from './adminRecentActivities';
 
 interface AdminOverviewProps {
   stats: {
@@ -85,7 +85,7 @@ const AdminOverview = ({ stats, recentUsers, activities }: AdminOverviewProps) =
       </div>
 
       {/* Global Activity Feed */}
-      <RecentActivities activities={activities} />
+      <AdminRecentActivities activities={activities} />
     </div>
   );
 }

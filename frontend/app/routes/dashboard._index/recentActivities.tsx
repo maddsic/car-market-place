@@ -2,8 +2,6 @@ import { Card, CardHeader, CardContent, CardTitle } from "~/components/ui/card";
 import { motion } from "framer-motion";
 import { FaCarSide, FaEdit, FaTrashAlt } from "react-icons/fa";
 
-
-
 type Activity = {
   activityId: string;
   action: "CREATED" | "UPDATED" | "DELETED";

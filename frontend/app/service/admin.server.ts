@@ -25,13 +25,13 @@ export async function getRecentUsers(request: Request) {
 }
 
 // Get dashboard activities for both admin and dealer dashboards
-export async function getDashboardActivities(request: Request) {
+export async function getAllUserActivities(request: Request) {
   const token = getAuthToken(request);
   if (!token) {
     throw new Error("Unauthorized: No auth token found");
   }
 
-  return await apiFetch(`${API_BASE_URL}${API_VERSION}/dashboard/activities`, token);
+  return await apiFetch(`${API_BASE_URL}${API_VERSION}/admin-dashboard/activities`, token);
 }
 
 // Get admin users with optional filters for role and search

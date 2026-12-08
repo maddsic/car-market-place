@@ -22,6 +22,14 @@ class AdminService {
   async listAllCars(filters) {
     return await this.AdminRepository.getAllCars(filters);
   }
+
+  async getRecentActivities({ page, limit }) {
+    const { rows, count } = await this.AdminRepository.getRecentActivities({
+      limit,
+      offset: (page - 1) * limit,
+    });
+    return { activities: rows, page, limit, total: count };
+  }
 }
 
 module.exports = AdminService;

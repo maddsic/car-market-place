@@ -17,5 +17,6 @@ router.get('/stats', Auth.isAdmin, adminController.getDashboardStats);
 router.get('/recent-users', Auth.isAdmin, adminController.getRecentUsers);
 router.get('/users', Auth.isAdmin, adminController.getAllUsers);
 router.get('/cars', Auth.isAdmin, adminController.getAllCars);
+router.get('/activities', Auth.isAdmin, adminController.getRecentActivities);
 
 module.exports = router;
