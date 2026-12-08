@@ -4,13 +4,15 @@ import SignIn from "~/components/auth/signin";
 import SignUp from "~/components/auth/signup";
 import { handleSignIn, handleSignUp } from "~/utils/authHandler";
 import { getAuthToken } from "~/utils/authHelpers";
-import jwt from "jsonwebtoken";
+import { verifyJwtToken } from "~/utils/jwt.server";
+import type jwt from "jsonwebtoken";
 
 interface AuthTokenPayload extends jwt.JwtPayload {
   userId: string;
   email: string;
   role: "admin" | "agent" | "user";
 }
+
 
 const AuthRoute = () => {
   const { authRoute, message } = useLoaderData<typeof loader>();
@@ -30,47 +32,62 @@ const AuthRoute = () => {
         <SignUp actionData={actionData} />
       )}
     </div>
-  )
+  );
 };
 
 export default AuthRoute;
 
-// LOADER FUNCTION TO FETCH AUTH ROUTE TYPE
-// This is used to determine which component to render (SignUp or Signin).
-export const loader = async ({ request, params }: LoaderFunctionArgs) => {
-  const token = getAuthToken(request);
+// Only allows redirects to pages inside your own site
+function safeRedirect(to: string | null, fallback: string) {
+  if (!to?.startsWith("/")) return fallback;
+  const url = new URL(to, "http://local");
+  if (url.origin !== "http://local" || url.pathname.startsWith("//")) return fallback;
+  return url.pathname + url.search;
+}
 
-  // Check if token exists
-  if (token) {
-    const decodedToken = jwt.decode(token) as AuthTokenPayload | null;
-    if (decodedToken?.role === "agent" || decodedToken?.role === "admin") return redirect("/dashboard");
-    return redirect(`/profile/${decodedToken?.userId}`);
+// LOADER: runs when the login or signup page loads
+export const loader = async ({ request, params }: LoaderFunctionArgs) => {
+  const url = new URL(request.url);
+  const redirectTo = url.searchParams.get("redirectTo");
+
+  // Already logged in? Go to the page they wanted
+  const token = getAuthToken(request);
+  const user = token ? (verifyJwtToken(token) as AuthTokenPayload | null) : null;
+
+  if (user) {
+    const home =
+      user.role === "agent" || user.role === "admin" ? "/dashboard" : `/profile/${user.userId}`;
+    return redirect(safeRedirect(redirectTo, home));
   }
 
-  // Extract message from the params
-  const url = new URL(request.url)
-  const message = url.searchParams.get("message") // Grabs "Please log in to create a car"
-
-  // Gran the Auth Route
+  // Not logged in: show the login or signup page
   const authRoute = params.authRoute;
   if (authRoute !== "signup" && authRoute !== "login") {
     throw new Response("Page Not Found", { status: 404 });
   }
-  return { authRoute, message };
+
+  return { authRoute, message: url.searchParams.get("message") };
 };
 
-
-// ACTION FUNCTION TO HANDLE FORM SUBMISSIONS
+// ACTION: runs when the form is submitted
 export const action = async ({ request, params }: ActionFunctionArgs) => {
-  // GET ROUTE TYPE FROM PARAMS
   const { authRoute } = params;
-  // GET FORM DATA FROM REQUEST
   const formData = await request.formData();
 
   if (authRoute === "signup") {
     return (await handleSignUp(formData)) ?? {};
-  } else if (authRoute === "login") {
-    return (await handleSignIn(formData)) ?? {};
+  }
+
+  if (authRoute === "login") {
+    const result = (await handleSignIn(formData)) ?? {};
+    const redirectTo = new URL(request.url).searchParams.get("redirectTo");
+
+    // Change where login sends the user, keeping the cookie
+    if (redirectTo && result instanceof Response && result.headers.has("Location")) {
+      result.headers.set("Location", safeRedirect(redirectTo, "/dashboard"));
+    }
+
+    return result;
   }
 
   return {};

@@ -50,6 +50,18 @@ class AdminController {
       return res.status(500).json({ success: false, message: error.message });
     }
   }
+
+  getRecentActivities = async (req, res) => {
+    try {
+      const page = Math.max(parseInt(req.query.page, 10) || 1, 1);
+      const limit = Math.min(Math.max(parseInt(req.query.limit, 10) || 20, 1), 100);
+      const data = await this.AdminService.getRecentActivities({ page, limit });
+      return sendResponse(res, 200, true, "Activities retrieved successfully", data);
+    } catch (error) {
+      console.error("Admin Error: fetching activities:", error);
+      return sendResponse(res, 500, false, "Internal Server Error", null);
+    }
+  };
 }
 
 module.exports = AdminController;

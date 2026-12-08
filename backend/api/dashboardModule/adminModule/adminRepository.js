@@ -1,11 +1,12 @@
-const { User, Car, CarImage } = require("../../models");
+const { User, Car, CarImage, Activity } = require("../../models");
 const { Op } = require("sequelize");
 
 class AdminRepository {
-  constructor(userModel = User, carModel = Car, carImageModel = CarImage) {
+  constructor(userModel = User, carModel = Car, carImageModel = CarImage, activityModel = Activity) {
     this.User = userModel;
     this.Car = carModel;
     this.CarImage = carImageModel;
+    this.Activity = activityModel;
   }
 
   // 1. Get dashboard statistics for admin
@@ -90,6 +91,15 @@ class AdminRepository {
         },
       ],
       order: [['createdAt', 'DESC']],
+    });
+  }
+
+  async getRecentActivities({ limit, offset }) {
+    return this.Activity.findAndCountAll({
+      include: [{ model: this.User, as: 'user', attributes: ["userId", "username"] }], // add `as` if your association has one
+      order: [["CreatedAt", "DESC"]], // match your Activity model's casing
+      limit,
+      offset,
     });
   }
 }
