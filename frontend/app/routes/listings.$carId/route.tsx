@@ -145,7 +145,7 @@ const ViewListing = () => {
                 ref={scrollContainerRef}
                 className="flex w-full flex-row gap-2 overflow-x-auto scroll-smooth py-2 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden md:justify-between md:gap-4 md:overflow-visible"
               >
-                {car?.images?.map((img, i) => (
+                {(car?.images?.length ?? 0) > 1 && car?.images?.map((img, i) => (
                   <div
                     key={i}
                     className="w-[calc((100%-1.5rem)/4)] flex-shrink-0 md:w-full md:flex-shrink"
