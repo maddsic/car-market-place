@@ -24,7 +24,6 @@ import { MessageDealerForm } from "./messageDealerForm";
 import { ListingSubHeader } from "./submenu";
 import { sendMessageToDealer } from "~/service/dealer.server";
 import { messageDealerSchema } from "~/validations/validateForm";
-import { ChevronLeft, ChevronRight } from "lucide-react";
 
 interface loaderData {
   car: Car | null;

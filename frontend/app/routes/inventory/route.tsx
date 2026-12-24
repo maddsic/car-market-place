@@ -71,7 +71,7 @@ const InventoryPage = () => {
 
   // Helper to sanitize phone numbers
   const getCarPhoneNumber = (car: Car) => {
-    const rawPhone = car.owner?.phone || "14707338533";
+    const rawPhone = car.owner?.phone || "4707338533";
     const cleanPhone = String(rawPhone).replace(/\D/g, "");
     return cleanPhone.length === 10 ? `1${cleanPhone}` : `220${cleanPhone}`;
   };
